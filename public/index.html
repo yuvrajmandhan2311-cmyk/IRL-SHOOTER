@@ -2,29 +2,90 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>IRL Shooter</title>
 <style>
-  * { box-sizing:border-box; margin:0; font-family:system-ui,sans-serif; user-select:none; -webkit-user-select:none }
-  body { background:#111; color:#fff; height:100dvh; overflow:hidden; touch-action:manipulation }
-  video { position:fixed; inset:0; width:100%; height:100%; object-fit:cover }
-  #ui { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:10px; padding:24px }
-  button,input { font-size:18px; padding:12px 20px; border-radius:10px; border:0; width:100%; max-width:320px; text-align:center }
-  button { background:#fff; color:#000 } button:disabled { opacity:.4 } button.on { background:#fc3 }
-  p { text-shadow:0 1px 4px #000; text-align:center }
-  #gun { position:fixed; right:0; bottom:90px; width:70vw; height:40vh; pointer-events:none }
-  #cross { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); font-size:36px; pointer-events:none }
-  #tag { position:fixed; left:50%; top:56%; transform:translateX(-50%); white-space:nowrap; pointer-events:none }
-  [hidden] { display:none !important }
+*{box-sizing:border-box;margin:0;padding:0;font-family:ui-monospace,Menlo,monospace;color:#e8eef2;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{height:100dvh;overflow:hidden;background:#0f1215;touch-action:manipulation}
+[hidden]{display:none!important}
+.screen{position:fixed;inset:0;display:flex;overflow:auto;padding:12px;background:linear-gradient(#ffffff0a 1px,transparent 1px) 0 0/42px 42px,linear-gradient(90deg,#ffffff0a 1px,transparent 1px) 0 0/42px 42px,#0f1215}
+.card{margin:auto;width:100%;max-width:420px;padding:18px;border:1px solid #ffffff22;border-radius:16px;background:#1b1f24ee;display:flex;flex-direction:column;gap:10px;text-align:center}
+h1{font:800 32px system-ui,sans-serif}
+small,p{color:#9aa4ad;font-size:12px}
+input,button{font-size:16px;padding:12px;border-radius:8px;border:1px solid #ffffff2a;background:#14181c;width:100%}
+button{font-weight:700;background:#2a3037}
+button.main,button.on{background:#21454b;border-color:#4fd8e8;box-shadow:0 0 14px #4fd8e833}
+button:disabled{opacity:.35}
+.row{display:flex;gap:8px}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .2s}
+#cam.zoom{transform:scale(1.35)}
+#gun{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.clear{background:none;pointer-events:none}
+.clear .card{pointer-events:auto}
+#box{position:fixed;left:50%;top:50%;width:70px;height:70px;transform:translate(-50%,-50%);border:2px solid #4fd8e8;border-radius:8px}
+#scan .card{margin:0 0 0 auto;max-width:230px;background:#1b1f24bb;max-height:100%;overflow:auto}
+.panel{position:fixed;background:#1b2228aa;border:1px solid #ffffff33;border-radius:12px;padding:8px 12px}
+#hpbox{left:max(12px,env(safe-area-inset-left));top:10px;width:200px}
+#hp{font:800 26px system-ui}
+.bar{height:6px;background:#ffffff22}#fill{height:100%;background:#4fd8e8;transition:width .2s}
+#top{right:max(12px,env(safe-area-inset-right));top:10px;font-size:12px}
+#weapon{left:max(12px,env(safe-area-inset-left));bottom:10px;font-size:13px}
+#reload{margin-top:6px;padding:6px}
+#cross{position:fixed;left:50%;top:50%;width:90px;height:90px;transform:translate(-50%,-50%);pointer-events:none;background:linear-gradient(#4fd8e8,#4fd8e8) center/100% 2px no-repeat,linear-gradient(#4fd8e8,#4fd8e8) center/2px 100% no-repeat;-webkit-mask:radial-gradient(circle,transparent 8px,#000 9px);mask:radial-gradient(circle,transparent 8px,#000 9px)}
+#cross.lock{filter:hue-rotate(170deg) saturate(3)}
+#cross.hit{transform:translate(-50%,-50%) rotate(45deg) scale(.6)}
+#tag{position:fixed;left:50%;top:calc(50% + 52px);transform:translateX(-50%);font-size:13px;white-space:nowrap;text-shadow:0 1px 3px #000}
+.round{position:fixed;border-radius:50%;touch-action:none;width:86px;height:86px;background:#1b2228aa;border:3px solid #4fd8e8}
+#fire{right:max(20px,env(safe-area-inset-right));bottom:20px;width:104px;height:104px;border-color:#ff5a5a;background:#ff3b3b66}
+#aim{right:max(140px,env(safe-area-inset-right));bottom:20px}
+#rotate{position:fixed;inset:0;background:#0f1215;display:none;align-items:center;justify-content:center;font-size:20px;z-index:9}
+@media (orientation:portrait){#rotate{display:flex}}
 </style>
 </head>
 <body>
-  <video id="cam" playsinline muted autoplay></video>
-  <canvas id="gun"></canvas>
-  <div id="cross" hidden>+</div>
-  <p id="tag"></p>
-  <div id="ui"></div>
-  <script src="/socket.io/socket.io.js"></script>
-  <script type="module" src="app.js"></script>
+<video id="cam" playsinline muted autoplay></video>
+<canvas id="gun"></canvas>
+
+<div class="screen" id="menu"><div class="card">
+  <h1>IRL SHOOTER</h1><small>TACTICAL REAL-WORLD COMBAT</small>
+  <button class="main" id="allow">ALLOW CAMERA</button>
+  <div id="join" hidden style="display:flex;flex-direction:column;gap:10px">
+    <input id="name" placeholder="ENTER CALLSIGN..." maxlength="12">
+    <button class="main" id="create">⊕ CREATE SERVER</button>
+    <small>// OR //</small>
+    <div class="row"><input id="code" inputmode="numeric" maxlength="6" placeholder="6-DIGIT CODE"><button id="joinBtn">JOIN</button></div>
+  </div>
+</div></div>
+
+<div class="screen" id="lobby" hidden><div class="card">
+  <small>SERVER CODE</small><h1 id="roomCode"></h1><p id="list"></p>
+  <button class="main" id="start">START MATCH</button>
+</div></div>
+
+<div class="screen clear" id="guns" hidden><div class="card" style="margin:0 auto 0 0;max-width:220px">
+  <small>CHOOSE WEAPON</small><div id="gunList" style="display:grid;gap:8px"></div>
+  <button class="main" id="next" disabled>NEXT</button>
+</div></div>
+
+<div class="screen clear" id="scan" hidden><div id="box"></div><div class="card">
+  <p>Pick a player. Fill the box with their bag. Press SCAN.</p>
+  <div id="targets" style="display:grid;gap:6px"></div>
+  <button class="main" id="scanBtn">SCAN BAG</button>
+  <button id="ready" disabled>READY</button>
+</div></div>
+
+<div id="hud" hidden>
+  <div id="cross"></div><div id="tag"></div>
+  <div class="panel" id="hpbox"><small id="me"></small><div id="hp"></div><div class="bar"><div id="fill"></div></div></div>
+  <div class="panel" id="top">● LIVE <span id="time"></span> | <span id="ping">--</span> ms</div>
+  <div class="panel" id="weapon"><span id="ammo"></span><button id="reload">⟳ RELOAD</button></div>
+  <button class="round" id="aim">◎ AIM</button>
+  <button class="round" id="fire">FIRE</button>
+</div>
+
+<p id="msg" style="position:fixed;top:64px;width:100%;text-align:center;color:#fff;font-size:15px;pointer-events:none;text-shadow:0 1px 3px #000"></p>
+<div id="rotate">⟳ Turn your phone sideways</div>
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>
