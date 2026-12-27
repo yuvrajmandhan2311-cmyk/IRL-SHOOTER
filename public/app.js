@@ -47,7 +47,7 @@ socket.on('room', r => {
     if (phase !== 'play') { phase = 'play'; show('hud'); startTime = Date.now() + 5000; msg('Spread out! Fire unlocks in 5 seconds'); drawAmmo(); }
     $('me').textContent = 'CALLSIGN: ' + me.name;
     $('hp').textContent = me.hp + ' HP';
-    $('fill').style.width = me.hp + '%';
+    $('fill').style.width = me.hp / 2 + '%';
   }
 });
 socket.on('oops', msg);
