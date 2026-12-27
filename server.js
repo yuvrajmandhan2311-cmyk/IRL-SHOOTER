@@ -24,7 +24,7 @@ io.on('connection', s => {
   let r;
   const enter = (room, name) => {
     r = room; s.join(r.code);
-    r.players[s.id] = { name: String(name || 'Player').slice(0, 12), hp: 100, ready: false, last: 0 };
+    r.players[s.id] = { name: String(name || 'Player').slice(0, 12), hp: 200, ready: false, last: 0 };
     send(r);
   };
   s.on('create', name => {
@@ -52,7 +52,7 @@ io.on('connection', s => {
     if (me.hp <= 0 || Date.now() - me.last < 230) return;
     me.last = Date.now();
     if (!them || id === s.id || them.hp <= 0) return;
-    them.hp = Math.max(0, them.hp - 20);
+    them.hp = Math.max(0, them.hp - 10);
     io.to(id).emit('hurt'); s.emit('hitmark');
     check(r);
   });
